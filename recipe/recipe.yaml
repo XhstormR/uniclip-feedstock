@@ -28,11 +28,6 @@ requirements:
     - ${{ compiler("go-nocgo") }}
     - go-licenses
     - make
-    - if: linux
-      then: pkgconf
-  host:
-    - if: linux
-      then: dbus
 
 tests:
   - script:
