@@ -1,54 +1,43 @@
 context:
-  version: "1.6.2"
+  version: "2.0.1"
 
 package:
   name: uniclip
   version: ${{ version }}
 
 source:
-  url: https://github.com/UniClipboard/UniClipboard/archive/v${{ version }}.tar.gz
-  sha256: eb67fede7a270353d328a26ff71ba081b6097594db22111ca05c8a4c7b56d103
+  url: https://github.com/UniClipboard/UniClipboard/archive/desktop/v${{ version }}-build.1.tar.gz
+  sha256: e1e06bf07fb3150a7a4e3f5d345441ef13bcd4fcc3a8edcd53184f1db1b21798
 
 build:
   number: 0
   script:
-    env:
-      CARGO_PROFILE_RELEASE_STRIP: symbols
-      CARGO_PROFILE_RELEASE_LTO: fat
     content:
-      - cargo-bundle-licenses --format yaml --output ./THIRDPARTY.yml
+      - go-licenses save ./... --save_path library_licenses --ignore github.com/egoist/mygo/ --ignore github.com/uniclipboard/
+      - make build-headless
       - if: unix
         then:
           - mkdir -p "${PREFIX}/bin"
-          - go -C apps/cli-go build -trimpath -buildvcs=false -ldflags "-s -w" -o "${PREFIX}/bin/uniclip" ./cmd/uniclip
-          - cargo auditable install -j ${CPU_COUNT} --root "${PREFIX}" --path apps/daemon --locked --no-track
+          - cp -a dist/* "${PREFIX}/bin/"
         else:
-          - if not exist "%PREFIX%\bin" mkdir "%PREFIX%\bin"
-          - go -C apps/cli-go build -trimpath -buildvcs=false -ldflags "-s -w" -o "%PREFIX%\bin\uniclip.exe" ./cmd/uniclip
-          - cargo auditable install -j %CPU_COUNT% --root "%PREFIX%" --path apps/daemon --locked --no-track
+          - if not exist %LIBRARY_BIN% mkdir %LIBRARY_BIN%
+          - cp -a dist/* %LIBRARY_BIN%
 
 requirements:
   build:
-    - ${{ stdlib('c') }}
-    - ${{ compiler('rust') }}
     - ${{ compiler("go-nocgo") }}
-    - cargo-bundle-licenses
-    - cargo-auditable
-    - if: linux
-      then: pkg-config
-  host:
-    - if: linux
-      then: dbus
+    - go-licenses
+    - make
 
 tests:
   - script:
-      - uniclip --version
-      - uniclip --help
+      - unic --version
+      - unic --help
   - package_contents:
       strict: true
       bin:
-        - uniclip
-        - uniclipd
+        - unic
+        - unicd
 
 about:
   homepage: https://github.com/UniClipboard/UniClipboard
@@ -58,7 +47,7 @@ about:
   license: AGPL-3.0-or-later
   license_file:
     - LICENSE
-    - THIRDPARTY.yml
+    - library_licenses/
   repository: https://github.com/UniClipboard/UniClipboard
 
 extra:
