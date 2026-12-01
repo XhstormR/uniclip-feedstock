@@ -4,8 +4,6 @@ channel_sources:
 - conda-forge
 channel_targets:
 - conda-forge main
-dbus:
-- '1'
 docker_image:
 - quay.io/condaforge/linux-anvil-aarch64:alma10
 target_platform:
