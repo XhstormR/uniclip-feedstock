@@ -13,7 +13,7 @@ build:
   number: 0
   script:
     content:
-      - go-licenses save . --save_path library_licenses --ignore github.com/sagernet/
+      - go-licenses save ./... --save_path library_licenses --ignore github.com/egoist/mygo/ --ignore github.com/uniclipboard/
       - make build-headless
       - if: unix
         then:
